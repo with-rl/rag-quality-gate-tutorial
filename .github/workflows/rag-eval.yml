@@ -1,0 +1,29 @@
+name: RAG Quality Gate
+
+# 언제 실행할지: main으로 가는 PR이 열리거나 업데이트될 때 + main에 push될 때
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+
+jobs:
+  quality-gate:
+    runs-on: ubuntu-latest
+    steps:
+      # 1) 레포 코드 체크아웃
+      - uses: actions/checkout@v4
+
+      # 2) 파이썬 설치
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # 3) 의존성 설치 (여기서는 pytest 하나면 충분)
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # 4) 품질 게이트 실행
+      #    pytest가 실패하면 이 스텝이 실패 → 워크플로우 실패 → PR 체크에 빨간 X
+      - name: Run RAG quality gate
+        run: pytest -v
